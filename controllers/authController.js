@@ -192,6 +192,7 @@ const createUser = asyncHandler(async (req, res) => {
     address,
     password,
     occupation,
+    profilePic
   } = req.body;
 
   if (!phone) {
@@ -229,6 +230,8 @@ const createUser = asyncHandler(async (req, res) => {
       role,  // changed here
       address,
       occupation,
+      profilePic,
+      occupation,
       password: hashedPassword,
       isNew: false,
     });
@@ -242,7 +245,13 @@ const createUser = asyncHandler(async (req, res) => {
           userId: newUser._id,
           phone: newUser.phone,
           name: newUser.name,
-          role: newUser.role,  // changed here
+          role: newUser.role,  
+          profilePic: newUser.profilepic,
+          email: newUser.email,
+          gender:newUser.gender,
+          password:newUser.password,
+          address: newUser.address,
+          occupation: newUser.occupation
         },
         "User account has been created successfully."
       )
@@ -349,16 +358,48 @@ const updateUserById = asyncHandler(async (req, res) => {
     }
 
     // Update allowed fields dynamically
-    Object.keys(req.body).forEach((key) => {
-      user[key] = req.body[key];
-    });
+    // Object.keys(req.body).forEach((key) => {
+    //   user[key] = req.body[key];
+    // });
+
+     const fields = ['name', 'phone', 'email', 'role', 'gender', 'address', 'profilePic', 'password', 'occuption'];
+    
+    for (let key of fields) {
+        if (req.body[key] !== undefined) {
+        // Password handling
+        if (key === 'password' && req.body.password) {
+          const salt = await bcrypt.genSalt(10);
+          user.password = await bcrypt.hash(req.body.password, salt);
+        }
+        // Profile pic handling
+        else if (key === 'profilePic' && req.body.profilePic) {
+          user.profilepic = req.body.profilePic;  // <-- map correctly
+        }
+        // Other fields
+        else if (key !== 'password' && key !== 'profilePic') {
+          user[key] = req.body[key];
+        }
+      }
+    }
+
     user.isNew = false;
 
     await user.save();
+const responseUser = {
+      _id: user._id,
+      name: user.name,
+      phone: user.phone,
+      email: user.email,
+      password: user.password,
+      role: user.role,
+      gender: user.gender,
+      address: user.address,
+      profilePic: user.profilepic || '', // frontend expects camelCase
+    };
 
     res
       .status(200)
-      .json(new apiResponse(200, user, "User details have been updated successfully."));
+      .json(new apiResponse(200, responseUser, "User details have been updated successfully."));
   } catch (error) {
     res
       .status(500)
