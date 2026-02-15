@@ -1,0 +1,40 @@
+{
+  "name": "razorpay",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Amritasri10/razorpay.git"
+  },
+  "keywords": [],
+  "author": "Amrita Srivastava",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Amritasri10/razorpay/issues"
+  },
+  "homepage": "https://github.com/Amritasri10/razorpay#readme",
+  "description": "",
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  },
+  "dependencies": {
+    "axios": "^1.13.5",
+    "bcrypt": "^6.0.0",
+    "cloudinary": "^2.9.0",
+    "cors": "^2.8.6",
+    "crypto": "^1.0.1",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.2.1",
+    "morgan": "^1.10.1",
+    "multer": "^2.0.2",
+    "node-cron": "^4.2.1",
+    "razorpay": "^2.9.6"
+  }
+}
