@@ -6,7 +6,6 @@ import authRoutes from "./router/authRoutes.js";
 import orderRoutes from "./router/orderRoutes.js";
 import uploadRoutes from "./router/uploadRoutes.js";
 import mongoose from "mongoose";
-// Load environment variables
 dotenv.config();
 const app = express();
 
