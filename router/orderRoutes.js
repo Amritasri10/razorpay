@@ -15,7 +15,6 @@ const routes = Router();
 routes.post(
   "/create-order",
   verifyJWT,
-  authorizeUserType("Admin"),
   createOrder
 );
 

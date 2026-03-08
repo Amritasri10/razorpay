@@ -5,6 +5,7 @@ import cors from "cors";
 import authRoutes from "./router/authRoutes.js";
 import orderRoutes from "./router/orderRoutes.js";
 import uploadRoutes from "./router/uploadRoutes.js";
+import dashboardRoutes from "./router/dashboardRoutes.js";
 import mongoose from "mongoose";
 dotenv.config();
 const app = express();
@@ -26,6 +27,7 @@ app.use(express.urlencoded({ limit: "50mb", extended: true }));
 app.use("/api/auth", authRoutes);
 app.use("/api/order", orderRoutes);
 app.use("/api/upload", uploadRoutes);
+app.use("/api", dashboardRoutes);
 
 
 const PORT = process.env.PORT || 5000;

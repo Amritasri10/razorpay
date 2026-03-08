@@ -190,7 +190,7 @@ const createUser = asyncHandler(async (req, res) => {
     gender,
     dob,
     address,
-    password,
+    // password,
     occupation,
     profilePic
   } = req.body;
@@ -217,8 +217,8 @@ const createUser = asyncHandler(async (req, res) => {
         .json(new apiResponse(400, null, "An account with this phone number already exists."));
     }
 
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
+    /*const salt = await bcrypt.genSalt(10);
+     const hashedPassword = await bcrypt.hash(password, salt);*/
 
     // Create new user
     const newUser = new User({
@@ -232,7 +232,7 @@ const createUser = asyncHandler(async (req, res) => {
       occupation,
       profilePic,
       occupation,
-      password: hashedPassword,
+      // password: hashedPassword,
       isNew: false,
     });
 
@@ -249,7 +249,7 @@ const createUser = asyncHandler(async (req, res) => {
           profilePic: newUser.profilepic,
           email: newUser.email,
           gender:newUser.gender,
-          password:newUser.password,
+          //password:newUser.password,
           address: newUser.address,
           occupation: newUser.occupation
         },
