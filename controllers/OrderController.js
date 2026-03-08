@@ -6,9 +6,7 @@ import { asyncHandler } from "../utils/asynchandler.js";
 import User from "../models/User.modal.js";
 import mongoose from "mongoose";
 
-// ===============================
 // CREATE ORDER (Admin Pays)
-// ===============================
 const createOrder = asyncHandler(async (req, res) => {
   const { contributeType, amount, userId } = req.body;
 
@@ -93,88 +91,59 @@ const createOrder = asyncHandler(async (req, res) => {
   }
 });
 
-
-
-// ===============================
 // PAYMENT VERIFICATION
-// ===============================
 const paymentVerification = asyncHandler(async (req, res) => {
   const { razorpayOrderId, razorpayPaymentId, razorpaySignature } = req.body;
 
-  // Basic validation
   if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
+    return res.status(400).json(
+      new apiResponse(400, null, "All payment verification fields are required")
+    );
+  }
+
+  const existingOrder = await Order.findOne({ razorpayOrderId });
+
+  if (!existingOrder) {
+    return res
+      .status(404)
+      .json(new apiResponse(404, null, "Order not found"));
+  }
+
+  if (existingOrder.status === "paid") {
     return res
       .status(400)
-      .json(
-        new apiResponse(400, null, "All payment verification fields are required")
-      );
+      .json(new apiResponse(400, null, "Payment already processed"));
   }
 
-  try {
-    const existingOrder = await Order.findOne({ razorpayOrderId });
+  const body = `${razorpayOrderId}|${razorpayPaymentId}`;
 
-    if (!existingOrder) {
-      return res
-        .status(404)
-        .json(new apiResponse(404, null, "We couldn’t find the requested order."));
-    }
+  const expectedSignature = crypto
+    .createHmac("sha256", process.env.RAZORPAY_SECRET)
+    .update(body)
+    .digest("hex");
 
-    if (existingOrder.status === "paid") {
-      return res
-        .status(400)
-        .json(new apiResponse(400, null, "Payment already processed"));
-    }
-
-    // 🔐 Signature Verification
-    const body = `${razorpayOrderId}|${razorpayPaymentId}`;
-
-    const expectedSignature = crypto
-      .createHmac("sha256", process.env.RAZORPAY_SECRET)
-      .update(body)
-      .digest("hex");
-
-    if (expectedSignature !== razorpaySignature) {
-      existingOrder.status = "failed";
-      await existingOrder.save();
-
-      return res
-        .status(400)
-        .json(new apiResponse(400, null, "Invalid signature"));
-    }
-
-    // Update order on successful verification
-    existingOrder.razorpayPaymentId = razorpayPaymentId;
-    existingOrder.razorpaySignature = razorpaySignature;
-    existingOrder.status = "paid";
-
+  if (expectedSignature !== razorpaySignature) {
+    existingOrder.status = "failed";
     await existingOrder.save();
 
-    return res.status(200).json(
-      new apiResponse(
-        200,
-        {
-          orderId: existingOrder._id,
-          razorpayOrderId: existingOrder.razorpayOrderId,
-          razorpayPaymentId: existingOrder.razorpayPaymentId,
-          status: existingOrder.status,
-        },
-        "Payment verified successfully"
-      )
-    );
-  } catch (error) {
-    console.error("Payment verification error:", error);
     return res
-      .status(500)
-      .json(new apiResponse(500, null, `Error: ${error.message}`));
+      .status(400)
+      .json(new apiResponse(400, null, "Invalid signature"));
   }
+
+  existingOrder.razorpayPaymentId = razorpayPaymentId;
+  existingOrder.razorpaySignature = razorpaySignature;
+  existingOrder.status = "paid";
+  existingOrder.paidAt = new Date();
+
+  await existingOrder.save();
+
+  return res.status(200).json(
+    new apiResponse(200, existingOrder, "Payment verified successfully")
+  );
 });
 
-
-
-
-// ===============================
 // GET ALL ORDERS (Admin)
-// ===============================
 // Get all orders with pagination, search, and sorting
 const getAllOrders = asyncHandler(async (req, res) => {
   try {
@@ -306,14 +275,7 @@ const getAllOrders = asyncHandler(async (req, res) => {
   }
 });
 
-
-
-// ===============================
 // GET SINGLE ORDER
-// ===============================
-// ===============================
-// GET SINGLE ORDER
-// ===============================
 const getOrderById = asyncHandler(async (req, res) => {
   const { orderId } = req.params;
 
@@ -405,15 +367,7 @@ const getOrderById = asyncHandler(async (req, res) => {
   }
 });
 
-
-
-
-// ===============================
 // DELETE ORDER
-// ===============================
-// ===============================
-// DELETE ORDER
-// ===============================
 const deleteOrder = asyncHandler(async (req, res) => {
   const { orderId } = req.params;
 
@@ -461,17 +415,7 @@ const deleteOrder = asyncHandler(async (req, res) => {
   }
 });
 
-
-
-
-
-
-// ===============================
 // UPDATE ORDER STATUS
-// ===============================
-// ===============================
-// UPDATE ORDER STATUS
-// ===============================
 const updateOrderStatus = asyncHandler(async (req, res) => {
   const { orderId } = req.params;
   const { status } = req.body;
@@ -527,7 +471,5 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
       .json(new apiResponse(500, null, `Error: ${error.message}`));
   }
 });
-
-
 
 export {getAllOrders, getOrderById, updateOrderStatus, deleteOrder, paymentVerification, createOrder }
